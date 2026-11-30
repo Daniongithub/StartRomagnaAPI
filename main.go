@@ -56,6 +56,7 @@ func main() {
 	mux.HandleFunc("GET /vehicleposition/{vehicleid}", handler.VehiclepositionIDHandler)
 	mux.HandleFunc("GET /shape/{basin}/{shapeId}", handler.ShapePointsHandler)
 	mux.HandleFunc("GET /shapeslist/{basin}/{routeId}", handler.ShapesListHandler)
+	mux.HandleFunc("GET /routestops/{basin}/{shapeId}", handler.RouteStopsHandler)
 	mux.HandleFunc("GET /vehicleinfo/{vehicle}", handler.VehicleinfoHandler)
 	mux.HandleFunc("GET /stopsinfo/{basin}/{stopcode}", handler.StopsinfoHandler)
 	mux.HandleFunc("GET /announcements", handler.AnnouncementsHandler)

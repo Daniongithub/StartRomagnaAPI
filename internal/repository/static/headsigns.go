@@ -22,7 +22,7 @@ func GetHeadsignsByID(basin, shapeId string) *model.Headsign {
 func GetHeadsignsByRouteID(basin, routeid string) []model.ShapeIDWInfo {
 	var results []model.ShapeIDWInfo
 	err := repository.DB_STATIC.Select(&results, `
-		SELECT h.shape_id, h.disp_dest,
+		SELECT DISTINCT h.shape_id, h.disp_dest,
 		CASE 
 			WHEN h.disp_linea IS NOT NULL THEN h.disp_linea
 			WHEN r.disp_linea IS NOT NULL THEN r.disp_linea

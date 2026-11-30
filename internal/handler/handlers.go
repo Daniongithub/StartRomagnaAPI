@@ -193,6 +193,22 @@ func ShapesListHandler(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(results)
 }
 
+// GET /routestops/{basin}/{shapeId}
+func RouteStopsHandler(w http.ResponseWriter, r *http.Request) {
+	basin := r.PathValue("basin")
+	shapeid := r.PathValue("shapeId")
+
+	if basin != "RA" && basin != "FC" && basin != "RN" {
+		http.Error(w, "Invalid basin", http.StatusBadRequest)
+		return
+	}
+
+	results := static.GetStopsFromShapeID(basin, shapeid)
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(results)
+}
+
 // GET /vehicleinfo/{vehicle}
 func VehicleinfoHandler(w http.ResponseWriter, r *http.Request) {
 	vehicleId := r.PathValue("vehicle")
