@@ -35,7 +35,7 @@ func GetHeadsignsByRouteID(basin, routeid string) []model.ShapeIDWInfo {
 		ON h.shape_id = t.shape_id AND h.basin = t.basin
 		INNER JOIN routes AS r
 		ON r.route_id = t.route_id AND r.basin = t.basin
-		WHERE h.basin = ? AND t.route_id = ?
+		WHERE h.basin = ? AND t.route_id = ? AND h.still_exists = 1
 	`, basin, routeid)
 	if err != nil {
 		notify.ReportError("Failed to read a route's shapes", err)
