@@ -36,11 +36,22 @@ func ReportErrorWithSummary(operation string, err error, summary string) {
 	telegram.Load().queueError(operation, summary)
 }
 
+// ReportErrorBeforeExit delivers a one-shot command's failure before it returns.
+func ReportErrorBeforeExit(operation string, err error, summary string) {
+	log.Printf("%s: %v", operation, err)
+	SendBeforeExit(summary + "\nSee the application logs for details.")
+}
+
+// SendBeforeExit waits for Telegram delivery attempts before returning.
+func SendBeforeExit(message string) {
+	if sender := telegram.Load(); sender != nil {
+		sender.deliver(message)
+	}
+}
+
 // Fatal attempts delivery before log.Fatal exits the process.
 func Fatal(summary string, err error) {
-	if sender := telegram.Load(); sender != nil {
-		sender.deliver("Fatal error: " + summary + "\nSee the application logs for details.")
-	}
+	SendBeforeExit("Fatal error: " + summary + "\nSee the application logs for details.")
 	if err != nil {
 		log.Fatalf("%s: %v", summary, err)
 	}

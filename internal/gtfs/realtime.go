@@ -3,16 +3,13 @@ package gtfs
 import (
 	"fmt"
 	"io"
-	"log"
 	"strings"
 	"sync"
 
-	"startromagnaapi/config"
 	"startromagnaapi/internal/repository"
 	"startromagnaapi/internal/repository/realtime"
 
 	"github.com/MobilityData/gtfs-realtime-bindings/golang/gtfs"
-	"github.com/jlaffaye/ftp"
 	"github.com/jmoiron/sqlx"
 	"google.golang.org/protobuf/proto"
 )
@@ -92,25 +89,14 @@ func rtURL(basin, ft string) string {
 }
 
 func getRT(path string) (*gtfs.FeedMessage, error) {
-	//FTP connection
-    conn, err := ftp.Dial(config.START_GTFS_FTP)
+	var body []byte
+	err := readFTPFeed(path, func(reader io.Reader) error {
+		var err error
+		body, err = io.ReadAll(reader)
+		return err
+	})
 	if err != nil {
-		log.Fatalf("Failed to create FTP client: %s", err)
-	}
-	//Login to FTP
-	err = conn.Login(config.FTP_USERNAME, config.FTP_PASSWORD)
-	if err != nil {
-		log.Fatalf("Failed to login to FTP: %s", err)
-	}
-    defer conn.Quit()
-	zipped, err := conn.Retr(path)
-	if err != nil {
-		return nil, fmt.Errorf("Unable to open realtime GTFS file")
-	}
-
-	body, err := io.ReadAll(zipped)
-	if err != nil {
-		return nil, fmt.Errorf("Read %s: %w", path, err)
+		return nil, fmt.Errorf("Read realtime GTFS file %s: %w", path, err)
 	}
 
 	var feed gtfs.FeedMessage

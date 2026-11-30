@@ -1,0 +1,10 @@
+[Unit]
+Description=StartRomagnaAPI manual static GTFS update
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=startromagnaapi
+WorkingDirectory=/opt/startromagnaapi
+ExecStart=/opt/startromagnaapi/startromagnaapi update-static-gtfs

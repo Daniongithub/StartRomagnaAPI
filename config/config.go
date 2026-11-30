@@ -12,8 +12,8 @@ import (
 
 var (
 	START_GTFS_FTP string
-	FTP_USERNAME  string
-	FTP_PASSWORD  string
+	FTP_USERNAME   string
+	FTP_PASSWORD   string
 
 	OIDC_ISSUER_URL     string
 	OIDC_CLIENT_ID      string
@@ -39,57 +39,8 @@ const (
 )
 
 func Load() {
-	envErr := godotenv.Load()
-	telegram, telegramErr := loadTelegram(os.Getenv, os.Hostname)
-	if telegramErr == nil {
-		notify.ConfigureTelegram(telegram.BotToken, telegram.ChatIDs, telegram.HostName, telegram.StateDir)
-	}
-	if envErr != nil {
-		// Dotenv parse errors can contain the contents of a configuration line.
-		notify.Fatal("Failed to load the .env file", nil)
-	}
-	if telegramErr != nil {
-		notify.Fatal(telegramErr.Error(), nil)
-	}
-
-	getRequired := func(key string) string {
-		value, exists := os.LookupEnv(key)
-		if !exists || strings.TrimSpace(value) == "" {
-			notify.Fatal("Missing required environment variable "+key, nil)
-		}
-		return value
-	}
-
-	getRequiredBool := func(key string) bool {
-		value, err := strconv.ParseBool(strings.TrimSpace(getRequired(key)))
-		if err != nil {
-			notify.Fatal("Invalid boolean value for "+key, nil)
-		}
-		return value
-	}
-
-	getRequiredInt := func(key string) int {
-		value := getRequired(key)
-
-		result, err := strconv.Atoi(value)
-		if err != nil {
-			notify.Fatal("Invalid integer value for "+key, nil)
-		}
-
-		return result
-	}
-
-	START_GTFS_FTP = getRequired("START_GTFS_FTP")
-	FTP_USERNAME = getRequired("FTP_USERNAME")
-	FTP_PASSWORD = getRequired("FTP_PASSWORD")
-
-	DB_HOST = getRequired("DB_HOST")
-	DB_PORT = getRequiredInt("DB_PORT")
-	DB_USERNAME = getRequired("DB_USERNAME")
-	DB_PASSWORD = getRequired("DB_PASSWORD")
-	if DB_PORT < 1 || DB_PORT > 65535 {
-		notify.Fatal("DB_PORT must be between 1 and 65535", nil)
-	}
+	loadEnvironment()
+	loadFTPAndDBSettings()
 	IS_PRIMARY = getRequiredBool("IS_PRIMARY")
 
 	// OAuth configuration.
@@ -107,4 +58,65 @@ func Load() {
 	if ARRIVALS_LOAD_INTERVAL <= 0 || ARRIVALS_DELAY_BUFFER < 0 {
 		notify.Fatal("Invalid arrival intervals", nil)
 	}
+}
+
+func LoadStaticImport() {
+	loadEnvironment()
+	IS_PRIMARY = getRequiredBool("IS_PRIMARY")
+	if IS_PRIMARY {
+		loadFTPAndDBSettings()
+	}
+}
+
+func loadEnvironment() {
+	envErr := godotenv.Load()
+	telegram, telegramErr := loadTelegram(os.Getenv, os.Hostname)
+	if telegramErr == nil {
+		notify.ConfigureTelegram(telegram.BotToken, telegram.ChatIDs, telegram.HostName, telegram.StateDir)
+	}
+	if envErr != nil {
+		// Dotenv parse errors can contain the contents of a configuration line.
+		notify.Fatal("Failed to load the .env file", nil)
+	}
+	if telegramErr != nil {
+		notify.Fatal(telegramErr.Error(), nil)
+	}
+}
+
+func loadFTPAndDBSettings() {
+	START_GTFS_FTP = getRequired("START_GTFS_FTP")
+	FTP_USERNAME = getRequired("FTP_USERNAME")
+	FTP_PASSWORD = getRequired("FTP_PASSWORD")
+
+	DB_HOST = getRequired("DB_HOST")
+	DB_PORT = getRequiredInt("DB_PORT")
+	DB_USERNAME = getRequired("DB_USERNAME")
+	DB_PASSWORD = getRequired("DB_PASSWORD")
+	if DB_PORT < 1 || DB_PORT > 65535 {
+		notify.Fatal("DB_PORT must be between 1 and 65535", nil)
+	}
+}
+
+func getRequired(key string) string {
+	value, exists := os.LookupEnv(key)
+	if !exists || strings.TrimSpace(value) == "" {
+		notify.Fatal("Missing required environment variable "+key, nil)
+	}
+	return value
+}
+
+func getRequiredBool(key string) bool {
+	value, err := strconv.ParseBool(strings.TrimSpace(getRequired(key)))
+	if err != nil {
+		notify.Fatal("Invalid boolean value for "+key, nil)
+	}
+	return value
+}
+
+func getRequiredInt(key string) int {
+	value, err := strconv.Atoi(getRequired(key))
+	if err != nil {
+		notify.Fatal("Invalid integer value for "+key, nil)
+	}
+	return value
 }

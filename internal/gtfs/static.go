@@ -3,6 +3,7 @@ package gtfs
 import (
 	"errors"
 	"fmt"
+	"io"
 	"log"
 	"strings"
 
@@ -15,7 +16,6 @@ import (
 
 	gtfsparserwr "github.com/Leocraft1/gtfsparser-with-reader"
 	"github.com/jmoiron/sqlx"
-	"github.com/jlaffaye/ftp"
 )
 
 var errInvalidStaticFeed = errors.New("Invalid static GTFS feed")
@@ -32,6 +32,25 @@ func (e *StaticImportError) Summary() string { return e.summary }
 
 func UpdateStatic() error {
 	return repository.WithAdvisoryLock(repository.DB_STATIC, "startromagnaapi:update-static-gtfs", updateStatic)
+}
+
+// RunStaticUpdate reports the outcome of the shared scheduled and manual import.
+func RunStaticUpdate(reportFailure func(string, error, string)) error {
+	err := UpdateStatic()
+	switch {
+	case err == nil:
+		log.Println("Updated all static GTFS feeds")
+	case errors.Is(err, repository.ErrAdvisoryLockBusy):
+		log.Printf("Skipped static GTFS update: %v", err)
+	default:
+		const operation = "Static GTFS update reported errors"
+		summary := operation
+		if importErr, ok := errors.AsType[*StaticImportError](err); ok {
+			summary += "\n" + importErr.Summary()
+		}
+		reportFailure(operation, err, summary)
+	}
+	return err
 }
 
 func updateStatic() error {
@@ -85,27 +104,29 @@ func UpdateRouteInfos() error {
 }
 
 func getStatic(feedPath string, skipValidation bool) (*gtfsparserwr.Feed, error) {
-	//FTP connection
-    conn, err := ftp.Dial(config.START_GTFS_FTP)
-	if err != nil {
-		log.Fatalf("Failed to create FTP client: %s", err)
-	}
-	//Login to FTP
-	err = conn.Login(config.FTP_USERNAME, config.FTP_PASSWORD)
-	if err != nil {
-		log.Fatalf("Failed to login to FTP: %s", err)
-	}
-    defer conn.Quit()
-	zipped, err := conn.Retr(feedPath)
-	if err != nil {
-		return nil, fmt.Errorf("Unable to open static GTFS file")
-	}
-
 	feed := gtfsparserwr.NewFeed()
-
-	if err := feed.ParseReader(zipped); err != nil {
-		return nil, fmt.Errorf("GetStaticFeed: parse gtfs: %w", err)
+	// Skip stop-time validation for feeds with known data issues.
+	if skipValidation {
+		feed.Opts.SkipStopTimeValidation = true
 	}
+	err := readFTPFeed(feedPath, func(body io.Reader) error {
+		if err := parseStaticFeed(feed, body); err != nil {
+			return fmt.Errorf("%w: %w", errInvalidStaticFeed, err)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, err
+	}
+	return feed, nil
+}
 
-	return feed, nil 
+func parseStaticFeed(feed *gtfsparserwr.Feed, body io.Reader) (err error) {
+	// The parser can panic while reading a malformed CSV header.
+	defer func() {
+		if failure := recover(); failure != nil {
+			err = fmt.Errorf("Static GTFS parser panic: %v", failure)
+		}
+	}()
+	return feed.ParseReader(body)
 }
