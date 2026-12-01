@@ -1,6 +1,7 @@
 package realtime
 
 import (
+	"fmt"
 	"time"
 
 	"startromagnaapi/internal/notify"
@@ -16,7 +17,7 @@ func SaveAlerts(feeds map[string]*gtfs.FeedMessage) error {
 		for basin, feed := range feeds {
 			var ids []string
 			if err := tx.Select(&ids, "SELECT id FROM service_alerts WHERE basin = ?", basin); err != nil {
-				return err
+				return fmt.Errorf("Read existing service_alerts IDs for %s: %w", basin, err)
 			}
 			known := make(map[string]bool, len(ids))
 			for _, id := range ids {

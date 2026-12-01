@@ -136,7 +136,7 @@ func SaveTripUpdates(tx *sqlx.Tx, feeds map[string]*gtfs.FeedMessage) error {
 			}
 			trip := update.GetTrip()
 			if trip.GetTripId() == "" {
-				return fmt.Errorf("Trip update %s: missing trip id", entity.GetId())
+				return fmt.Errorf("Trip update %s for %s: missing trip ID", entity.GetId(), basin)
 			}
 			stamp := update.GetTimestamp()
 			if stamp == 0 {

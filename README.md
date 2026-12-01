@@ -203,13 +203,13 @@ OIDC session protects these endpoints.
 
 ### Notifiche Telegram - Telegram notifications
 
-Le notifiche sono facoltative. Con `TELEGRAM_ENABLED=true`, ogni istanza segnala gli errori operativi dei job GTFS statici e realtime, del database, del feed RSS e dell'API. Per gli import statici l'avviso indica anche il bacino e la fase fallita. Gli errori ravvicinati vengono raggruppati, con un avviso per operazione ogni 30 minuti per host. Il riepilogo arriva via Telegram e il dettaglio tecnico è nei log.
+Le notifiche sono facoltative. Con `TELEGRAM_ENABLED=true`, ogni istanza segnala gli errori operativi dei job GTFS statici e realtime, del database, del feed RSS e dell'API. Per gli import GTFS, l'avviso indica la fase fallita e, per gli errori del feed, i bacini coinvolti. Per il realtime riporta anche i byte ricevuti e il codice FTP, quando disponibile. Gli errori ravvicinati vengono raggruppati, con un avviso per operazione ogni 30 minuti per host. Il riepilogo arriva via Telegram e il dettaglio tecnico è nei log.
 
 Il messaggio di prova viene inviato alla prima associazione tra bot, host e chat. Ai riavvii l'istanza usa lo stato salvato in `.telegram-state`, accanto a `.env`. Per i deploy che sostituiscono la directory di lavoro, imposta `TELEGRAM_STATE_DIR` su una directory persistente e scrivibile dall'utente del servizio. Una nuova chat riceve il test al primo avvio con la configurazione aggiornata.
 
 Per gli errori fatali, il processo tenta la consegna prima di terminare, con un limite di 5 secondi. Gli errori nella lettura di `.env` possono essere notificati se la configurazione Telegram valida è già presente nell'ambiente del processo.
 
-Notifications are optional. With `TELEGRAM_ENABLED=true`, each instance reports operational errors from static and realtime GTFS jobs, the database, the RSS feed and the API. Static import alerts also identify the affected basin and the stage that failed. Errors that occur close together are grouped, with at most one alert per operation every 30 minutes on each host. Telegram carries the summary and the logs contain the technical details.
+Notifications are optional. With `TELEGRAM_ENABLED=true`, each instance reports operational errors from static and realtime GTFS jobs, the database, the RSS feed and the API. GTFS import alerts identify the stage that failed and, for feed errors, the affected basins. Realtime alerts also include the bytes received and the FTP status code when available. Errors that occur close together are grouped, with at most one alert per operation every 30 minutes on each host. Telegram carries the summary and the logs contain the technical details.
 
 The test message is sent the first time a bot, host and chat are associated. Across restarts, the instance uses state stored in `.telegram-state` next to `.env`. For deployments that replace the working directory, set `TELEGRAM_STATE_DIR` to a persistent directory writable by the service user. A new chat receives the test at the first startup with the updated configuration.
 
