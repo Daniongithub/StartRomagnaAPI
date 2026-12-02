@@ -89,7 +89,12 @@ func InitScheduler(doST bool) (gocron.Scheduler, error) {
 func run(name string, update func() error, event string) {
 	// start := time.Now()
 	if err := update(); err != nil {
-		notify.ReportError("Failed to update "+name, err)
+		operation := "Failed to update " + name
+		summary := operation
+		if details, ok := errors.AsType[*gtfs.RealtimeImportError](err); ok {
+			summary += "\n" + details.Summary()
+		}
+		notify.ReportErrorWithSummary(operation, err, summary)
 		return
 	}
 	if event != "" {

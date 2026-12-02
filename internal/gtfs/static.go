@@ -116,7 +116,7 @@ func getStatic(feedPath string, skipValidation bool) (*gtfsparserwr.Feed, error)
 		return nil
 	})
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("%s: %w", feedPath, err)
 	}
 	return feed, nil
 }
