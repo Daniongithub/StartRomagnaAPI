@@ -3,6 +3,7 @@ package gtfs
 import (
 	"fmt"
 	"io"
+	"log"
 	"strings"
 	"sync"
 
@@ -37,7 +38,14 @@ func fetchRT(kind string) (map[string]*gtfs.FeedMessage, error) {
 	feeds := make(map[string]*gtfs.FeedMessage, len(basins))
 	for i, basin := range basins {
 		if results[i].err != nil {
-			return nil, fmt.Errorf("Fetch %s feed for %s: %w", kind, basin, results[i].err)
+			//Tries again if read has once failed
+			log.Println(fmt.Errorf("Fetch %s feed for %s: %w, trying again...", kind, basin, results[i].err))
+			if strings.Contains(results[i].err.Error(), "(FTP status 550)") {
+				wg.Go(func() { results[i].feed, results[i].err = getRT(rtURL(basin, kind)) })
+				wg.Wait()
+			} else {
+				return nil, fmt.Errorf("Fetch %s feed for %s: %w", kind, basin, results[i].err)
+			}
 		}
 		feeds[basin] = results[i].feed
 	}
