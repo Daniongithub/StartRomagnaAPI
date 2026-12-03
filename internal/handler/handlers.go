@@ -12,6 +12,7 @@ import (
 	"startromagnaapi/internal/service"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/coreos/go-oidc/v3/oidc"
 )
@@ -107,7 +108,7 @@ func NextstopsHandler(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(results)
 }
 
-// GET /timetable/{basin}/{routeid}/{directionid}
+// GET /timetable/{basin}/{routeid}/{directionid}/{date}
 func TimetableHandler(w http.ResponseWriter, r *http.Request) {
 	basin := r.PathValue("basin")
 	if basin != "RA" && basin != "FC" && basin != "RN" {
@@ -116,12 +117,18 @@ func TimetableHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	routeid := r.PathValue("routeid")
 	directionid := r.PathValue("directionid")
+	dateStr := r.PathValue("date")
 	directionInt, err := strconv.Atoi(directionid)
 	if err != nil || directionInt < 0 || directionInt > 1 {
-		http.Error(w, "Bad request on direction parameter, can be only 0 or 1.", http.StatusBadRequest)
+		http.Error(w, "Bad direction parameter, can be only 0 or 1.", http.StatusBadRequest)
 		return
 	}
-	results := service.ProcessTimetable(basin, routeid, directionid)
+	date, err := time.Parse("2006-01-02", dateStr)
+	if err != nil {
+		http.Error(w, "Bad date, format is yyyy-mm-dd.", http.StatusBadRequest)
+		return
+	}
+	results := service.ProcessTimetable(basin, routeid, directionid, date)
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(results)
@@ -261,7 +268,6 @@ func AnnouncementsHandler(w http.ResponseWriter, r *http.Request) {
 
 // GET /static/info
 func StaticInfoHandler(w http.ResponseWriter, r *http.Request) {
-
 	min_dateRA, max_dateRA := static.GetCalDatesRange("RA")
 	min_dateFC, max_dateFC := static.GetCalDatesRange("FC")
 	min_dateRN, max_dateRN := static.GetCalDatesRange("RN")
@@ -271,6 +277,36 @@ func StaticInfoHandler(w http.ResponseWriter, r *http.Request) {
 	message += "GTFS static data of Rimini valid from " + min_dateRN + " to " + max_dateRN + "." + "\n\n"
 
 	w.Write([]byte(message))
+}
+
+// GET /static/jsoninfo
+func StaticJsonInfoHandler(w http.ResponseWriter, r *http.Request) {
+	min_dateRA, max_dateRA := static.GetCalDatesRange("RA")
+	infoRA := model.FeedInfo{
+		Basin: "RA",
+		ValidFrom: min_dateRA,
+		ValidTo: max_dateRA,
+	}
+	min_dateFC, max_dateFC := static.GetCalDatesRange("FC")
+	infoFC := model.FeedInfo{
+		Basin: "FC",
+		ValidFrom: min_dateFC,
+		ValidTo: max_dateFC,
+	}
+	min_dateRN, max_dateRN := static.GetCalDatesRange("RN")
+	infoRN := model.FeedInfo{
+		Basin: "RN",
+		ValidFrom: min_dateRN,
+		ValidTo: max_dateRN,
+	}
+
+	response := []model.FeedInfo{}
+	response = append(response, infoRA)
+	response = append(response, infoFC)
+	response = append(response, infoRN)
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(response)
 }
 
 // GET /static/trips/{basin}

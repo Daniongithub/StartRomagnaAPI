@@ -3,13 +3,14 @@ package service
 import (
 	"sort"
 	"strings"
+	"time"
 
 	"startromagnaapi/internal/model"
 	"startromagnaapi/internal/repository/static"
 )
 
-func ProcessTimetable(basin, routeId, directionId string) model.Timetable {
-	trips := static.GetTodayTripInfoFromRouteID(basin, routeId, directionId)
+func ProcessTimetable(basin, routeId, directionId string, date time.Time) model.Timetable {
+	trips := static.GetTodayTripInfoFromRouteID(basin, routeId, directionId, date)
 	line := static.GetLineName(routeId, basin)
 	timetable := model.Timetable{
 		Line: *line,
