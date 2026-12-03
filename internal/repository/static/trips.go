@@ -4,7 +4,7 @@ import (
 	"startromagnaapi/internal/model"
 	"startromagnaapi/internal/notify"
 	"startromagnaapi/internal/repository"
-	"startromagnaapi/internal/utils"
+	"time"
 )
 
 func GetTripsBasin(basin string) []model.TripsResult {
@@ -17,9 +17,8 @@ func GetTripsBasin(basin string) []model.TripsResult {
 	return results
 }
 
-func GetTodayTripInfoFromRouteID(basin, routeId, directionId string) []model.TripInfo {
+func GetTodayTripInfoFromRouteID(basin, routeId, directionId string, date time.Time) []model.TripInfo {
 	var results []model.TripInfo
-	cdDate := utils.RomeNow().Format("2006-01-02")
 	err := repository.DB_STATIC.Select(&results, `
 		SELECT t.basin, t.trip_id, t.shape_id FROM trips AS t
 		INNER JOIN calendar_dates AS cd
@@ -33,7 +32,7 @@ func GetTodayTripInfoFromRouteID(basin, routeId, directionId string) []model.Tri
         	AND st2.basin = t.basin
 		)
 		ORDER BY st.arrival_time
-	`, basin, routeId, cdDate, directionId)
+	`, basin, routeId, date, directionId)
 	if err != nil {
 		notify.ReportError("Failed to read today's trips by route", err)
 	}

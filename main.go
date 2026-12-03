@@ -50,7 +50,7 @@ func main() {
 	mux.HandleFunc("GET /arrivals/{stopcode}", handler.ArrivalsHandler)
 	mux.HandleFunc("GET /busesinservice", handler.BusesinserviceHandler)
 	mux.HandleFunc("GET /nextstops/{tripid}", handler.NextstopsHandler)
-	mux.HandleFunc("GET /timetable/{basin}/{routeid}/{directionid}", handler.TimetableHandler)
+	mux.HandleFunc("GET /timetable/{basin}/{routeid}/{directionid}/{date}", handler.TimetableHandler)
 	mux.HandleFunc("GET /vehiclepositions", handler.VehiclepositionsHandler)
 	mux.HandleFunc("GET /vehiclepositions/{basin}", handler.VehiclepositionsBasinHandler)
 	mux.HandleFunc("GET /vehicleposition/{vehicleid}", handler.VehiclepositionIDHandler)
