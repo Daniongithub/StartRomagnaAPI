@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"strings"
 	"sync"
 
@@ -51,14 +52,15 @@ func fetchRT(kind string) (map[string]*gtfs.FeedMessage, error) {
 	var failures []error
 	var summaries []string
 	for i, basin := range basins {
-		if err := results[i].err; err != nil {
-			failures = append(failures, fmt.Errorf("Fetch %s feed for %s: %w", kind, basin, err))
-			summary := "Feed retrieval failed"
-			if details, ok := errors.AsType[*RealtimeImportError](err); ok {
-				summary = details.Summary()
+		if results[i].err != nil {
+			//Tries again if read has once failed
+			log.Println(fmt.Errorf("Fetch %s feed for %s: %w, trying again...", kind, basin, results[i].err))
+			if strings.Contains(results[i].err.Error(), "(FTP status 550)") {
+				wg.Go(func() { results[i].feed, results[i].err = getRT(rtURL(basin, kind)) })
+				wg.Wait()
+			} else {
+				return nil, fmt.Errorf("Fetch %s feed for %s: %w", kind, basin, results[i].err)
 			}
-			summaries = append(summaries, basin+": "+summary)
-			continue
 		}
 		feeds[basin] = results[i].feed
 	}
