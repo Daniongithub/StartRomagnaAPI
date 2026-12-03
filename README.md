@@ -49,6 +49,7 @@ This project can't be reutilised, because the code is too specific, it'd be impo
 - `GET /announcements` -> Annunci | Announcements
 - `GET /events` -> Stream SSE delle importazioni realtime completate. | SSE stream of completed realtime imports.
 - `GET /static/info` -> Range di date in cui sono validi i dati del GTFS statico. | Date range where static GTFS data is valid.
+- `GET /static/jsoninfo` -> Stesso di prima ma in formato JSON. | Same as before but in JSON format.
 - `GET /static/trips/{basin}` -> Lista di tutti i trip di un bacino. | Returns the list of all the trips of a basin.
 - `GET /static/routes/{basin}` -> Lista di tutte le linee di un bacino. | Returns the list of all the routes of a basin.
 - `GET /static/shapes/{basin}` -> Lista di tutte le shape di un bacino. | Returns the list of all the shapes of a basin.

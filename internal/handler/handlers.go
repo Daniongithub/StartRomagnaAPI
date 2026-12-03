@@ -268,7 +268,6 @@ func AnnouncementsHandler(w http.ResponseWriter, r *http.Request) {
 
 // GET /static/info
 func StaticInfoHandler(w http.ResponseWriter, r *http.Request) {
-
 	min_dateRA, max_dateRA := static.GetCalDatesRange("RA")
 	min_dateFC, max_dateFC := static.GetCalDatesRange("FC")
 	min_dateRN, max_dateRN := static.GetCalDatesRange("RN")
@@ -278,6 +277,36 @@ func StaticInfoHandler(w http.ResponseWriter, r *http.Request) {
 	message += "GTFS static data of Rimini valid from " + min_dateRN + " to " + max_dateRN + "." + "\n\n"
 
 	w.Write([]byte(message))
+}
+
+// GET /static/jsoninfo
+func StaticJsonInfoHandler(w http.ResponseWriter, r *http.Request) {
+	min_dateRA, max_dateRA := static.GetCalDatesRange("RA")
+	infoRA := model.FeedInfo{
+		Basin: "RA",
+		ValidFrom: min_dateRA,
+		ValidTo: max_dateRA,
+	}
+	min_dateFC, max_dateFC := static.GetCalDatesRange("FC")
+	infoFC := model.FeedInfo{
+		Basin: "FC",
+		ValidFrom: min_dateFC,
+		ValidTo: max_dateFC,
+	}
+	min_dateRN, max_dateRN := static.GetCalDatesRange("RN")
+	infoRN := model.FeedInfo{
+		Basin: "RN",
+		ValidFrom: min_dateRN,
+		ValidTo: max_dateRN,
+	}
+
+	response := []model.FeedInfo{}
+	response = append(response, infoRA)
+	response = append(response, infoFC)
+	response = append(response, infoRN)
+
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(response)
 }
 
 // GET /static/trips/{basin}

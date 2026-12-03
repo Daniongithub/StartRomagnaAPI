@@ -156,3 +156,9 @@ type ShapeIDWInfo struct {
 	Line        string  `db:"disp_linea" json:"line"`
 	Destination *string `db:"disp_dest" json:"destination"`
 }
+
+type FeedInfo struct {
+	Basin string `json:"basin"`
+	ValidFrom string `json:"valid_from"`
+	ValidTo string `json:"valid_to"`
+}
