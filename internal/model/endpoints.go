@@ -5,7 +5,7 @@ import (
 )
 
 type NextStops struct {
-	Delay int        `json:"delay"`
+	Delay *int        `json:"delay"`
 	Stops []StopWDel `json:"stops"`
 }
 
