@@ -18,6 +18,26 @@ func GetRouteInfos() []model.RouteInfo {
 	return results
 }
 
+func GetRouteInfoBasin(basin string) []model.RouteInfo {
+	var results []model.RouteInfo
+	err := repository.DB_STATIC.Select(&results, "SELECT * FROM route_infos WHERE basin = ?", basin)
+	if err != nil {
+		notify.ReportError("Failed to read route information", err)
+	}
+
+	return results
+}
+
+func GetRouteInfoRouteID(basin, routeId string) []model.RouteInfo {
+	var results []model.RouteInfo
+	err := repository.DB_STATIC.Select(&results, "SELECT * FROM route_infos WHERE basin = ? AND route_id = ?", basin, routeId)
+	if err != nil {
+		notify.ReportError("Failed to read route information", err)
+	}
+
+	return results
+}
+
 func GetInfoBusId(routeId string) []string {
 	var results []string
 	err := repository.DB_STATIC.Select(&results, "SELECT infobus_id FROM route_infos WHERE route_id = ?", routeId)

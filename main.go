@@ -43,7 +43,8 @@ func main() {
 	mux.HandleFunc("GET /health", handler.HealthcheckHandler)
 
 	mux.HandleFunc("GET /rss/feed", handler.RSSFeedHandler)
-	mux.HandleFunc("GET /routeinfo", handler.RouteinfoHandler)
+	mux.HandleFunc("GET /routeinfo/{basin}", handler.RouteinfoHandler)
+	mux.HandleFunc("GET /routeinfo/{basin}/{routeid}", handler.RouteinfoIdHandler)
 
 	mux.HandleFunc("GET /events", sse.SSE_HUB.SSEHandler)
 

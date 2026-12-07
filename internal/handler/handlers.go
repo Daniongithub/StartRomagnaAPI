@@ -52,12 +52,40 @@ func RSSFeedHandler(w http.ResponseWriter, r *http.Request) {
 	encoder.Encode(results)
 }
 
-// GET /routeinfo
+// GET /routeinfo/{basin} && 
 func RouteinfoHandler(w http.ResponseWriter, r *http.Request) {
-	results := static.GetRouteInfos()
+	basin := r.PathValue("basin")
+	if basin != "RA" && basin != "FC" && basin != "RN" {
+		http.Error(w, "Invalid basin", http.StatusBadRequest)
+		return
+	}
+
+	results := static.GetRouteInfoBasin(basin)
 
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(results)
+}
+
+// GET /routeinfo/{basin}/{routeid}
+func RouteinfoIdHandler(w http.ResponseWriter, r *http.Request) {
+	basin := r.PathValue("basin")
+	if basin != "RA" && basin != "FC" && basin != "RN" {
+		http.Error(w, "Invalid basin", http.StatusBadRequest)
+		return
+	}
+	routeId := r.PathValue("routeid")
+
+	results := static.GetRouteInfoRouteID(basin, routeId)
+
+	var response model.RouteInfo
+	if len(results) != 0 {
+		response = results[0] 
+	} else {
+		http.Error(w, "Invalid route_id, route not found", http.StatusBadRequest)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(response)
 }
 
 // GET /arrivals/{stopcode}
