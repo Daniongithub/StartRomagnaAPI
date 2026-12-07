@@ -6,17 +6,20 @@ import (
 	"time"
 
 	"startromagnaapi/internal/model"
+	"startromagnaapi/internal/notify"
 	"startromagnaapi/internal/repository/static"
 )
 
 func ProcessTimetable(basin, routeId, directionId string, date time.Time) model.Timetable {
 	trips := static.GetTodayTripInfoFromRouteID(basin, routeId, directionId, date)
+	line := static.GetLineName(routeId, basin)
+	if line == nil {
+		notify.ReportError("Http handler /timetable panic, line is null, url is: "+basin+" "+routeId +" "+directionId+" "+date.Format("2006-01-02"), nil)
+	}
 	timetable := model.Timetable{
+		Line: *line,
 		Stops: make([]model.StopTimeWName, 0),
 		Trips: make([]model.Trip, 0, len(trips)),
-	}
-	if line := static.GetLineName(routeId, basin); line != nil {
-		timetable.Line = *line
 	}
 	enrich := newBusEnricher()
 	for _, val := range trips {

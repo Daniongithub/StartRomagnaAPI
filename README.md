@@ -37,7 +37,7 @@ This project can't be reutilised, because the code is too specific, it'd be impo
 - `GET /arrivals/{stopcode}` -> Bus previsti in arrivo per la fermata specificata. | Returns the list of buses predicted to be arriving in the specified bus stop.
 - `GET /busesinservice` -> Tutti i bus in servizio di START, in tempo reale, con informazioni sui mezzi. | Returns all the buses currently in service, with some vehicle information.
 - `GET /nextstops/{tripid}` -> Ritorna le prossime fermate di una corsa in svolgimento. | Returns the next stops of an ongoing trip.
-- `GET /timetable/{basin}/{routeid}/{directionid}/{date}` -> Restituisce le corse della linea nella data richiesta e la lista globale dei passaggi in fermata. La direzione è `0` o `1` e la data è nel formato `YYYY-MM-DD`. | Returns the route's trips on the requested date and the global list of stop passages. The direction is `0` or `1`, and the date uses `YYYY-MM-DD`.
+- `GET /timetable/{basin}/{routeid}/{directionid}` -> Ritorna tutte le corse della linea selezionata oggi e la lista globale dei passaggi in fermata. DirectionId è 0 o 1. | Returns today's trips and a global list of stop passages. DirectionId is 0 or 1.
 - `GET /vehiclepositions` -> Tutte le posizioni dei veicoli in tempo reale. | All vehicles' positions.
 - `GET /vehiclepositions/{basin}` -> `/vehiclepositions` di un solo bacino. | `/vehiclepositions` of a single basin.
 - `GET /vehicleposition/{vehicleid}` -> `/vehiclepositions` di un solo veicolo. | `/vehiclepositions` of a single vehicle.
@@ -206,15 +206,11 @@ OIDC session protects these endpoints.
 
 Le notifiche sono facoltative. Con `TELEGRAM_ENABLED=true`, ogni istanza segnala gli errori operativi dei job GTFS statici e realtime, del database, del feed RSS e dell'API. Per gli import GTFS, l'avviso indica la fase fallita e, per gli errori del feed, i bacini coinvolti. Per il realtime riporta anche i byte ricevuti e il codice FTP, quando disponibile. Gli errori ravvicinati vengono raggruppati, con un avviso per operazione ogni 30 minuti per host. Il riepilogo arriva via Telegram e il dettaglio tecnico è nei log.
 
-Per un panic HTTP, l'avviso mostra il metodo, il percorso e i parametri della richiesta. I valori dei parametri di autenticazione riconosciuti vengono oscurati. L'avviso include anche il messaggio del runtime Go o il tipo del panic e la prima riga di codice applicativo nello stack, quando disponibile. Lo stack completo è nei log del servizio.
-
 Il messaggio di prova viene inviato alla prima associazione tra bot, host e chat. Ai riavvii l'istanza usa lo stato salvato in `.telegram-state`, accanto a `.env`. Per i deploy che sostituiscono la directory di lavoro, imposta `TELEGRAM_STATE_DIR` su una directory persistente e scrivibile dall'utente del servizio. Una nuova chat riceve il test al primo avvio con la configurazione aggiornata.
 
 Per gli errori fatali, il processo tenta la consegna prima di terminare, con un limite di 5 secondi. Gli errori nella lettura di `.env` possono essere notificati se la configurazione Telegram valida è già presente nell'ambiente del processo.
 
 Notifications are optional. With `TELEGRAM_ENABLED=true`, each instance reports operational errors from static and realtime GTFS jobs, the database, the RSS feed and the API. GTFS import alerts identify the stage that failed and, for feed errors, the affected basins. Realtime alerts also include the bytes received and the FTP status code when available. Errors that occur close together are grouped, with at most one alert per operation every 30 minutes on each host. Telegram carries the summary and the logs contain the technical details.
-
-For an HTTP handler panic, the alert shows the request method, path and query parameters. Recognized authentication parameter values are redacted. The alert also includes the Go runtime message or panic type and the first line of application code in the stack when available. The service logs contain the full stack trace.
 
 The test message is sent the first time a bot, host and chat are associated. Across restarts, the instance uses state stored in `.telegram-state` next to `.env`. For deployments that replace the working directory, set `TELEGRAM_STATE_DIR` to a persistent directory writable by the service user. A new chat receives the test at the first startup with the updated configuration.
 
