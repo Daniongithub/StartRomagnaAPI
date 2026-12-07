@@ -14,7 +14,10 @@ func ProcessNextstops(tripId string) model.NextStops {
 		val.ArrivalTimePlannStr = val.ArrivalTime.Format("15:04:05")
 	}
 	utils.FixStopWDel(nextstops.Stops)
-	nextstops.Delay = nextstops.Stops[0].DelayMin
+	//If no arrivals are detected (vehicle GPS problem) don't try to append delay
+	if len(nextstops.Stops) != 0 {
+		nextstops.Delay = &nextstops.Stops[0].DelayMin
+	}
 
 	return nextstops
 }
