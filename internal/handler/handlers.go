@@ -299,7 +299,7 @@ func CorsesoppHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	date = utils.SetRome(date)
 
-	if date.Before(utils.GetTodayDate()) || date.After(utils.GetNextDate(2)) {
+	if date.Before(utils.GetTodayDate()) || date.After(utils.GetNextDate(1)) {
 		http.Error(w, "Bad date, can only be today or tomorrow.", http.StatusBadRequest)
 		return
 	}
