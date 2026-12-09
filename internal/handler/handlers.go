@@ -77,15 +77,8 @@ func RouteinfoIdHandler(w http.ResponseWriter, r *http.Request) {
 
 	results := static.GetRouteInfoRouteID(basin, routeId)
 
-	var response model.RouteInfo
-	if len(results) != 0 {
-		response = results[0] 
-	} else {
-		http.Error(w, "Invalid route_id, route not found", http.StatusBadRequest)
-		return
-	}
 	w.Header().Set("Content-Type", "application/json")
-	json.NewEncoder(w).Encode(response)
+	json.NewEncoder(w).Encode(results)
 }
 
 // GET /arrivals/{stopcode}
