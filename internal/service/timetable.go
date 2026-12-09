@@ -11,7 +11,7 @@ import (
 )
 
 func ProcessTimetable(basin, routeId, directionId string, date time.Time) model.Timetable {
-	trips := static.GetTodayTripInfoFromRouteID(basin, routeId, directionId, date)
+	trips := static.GetTripInfoFromRouteID(basin, routeId, directionId, date)
 	line := static.GetLineName(routeId, basin)
 	if line == nil {
 		notify.ReportError("Http handler /timetable panic, line is null, url is: "+basin+" "+routeId +" "+directionId+" "+date.Format("2006-01-02"), nil)

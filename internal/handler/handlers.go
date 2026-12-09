@@ -10,6 +10,7 @@ import (
 	"startromagnaapi/internal/repository"
 	"startromagnaapi/internal/repository/static"
 	"startromagnaapi/internal/service"
+	"startromagnaapi/internal/utils"
 	"strconv"
 	"strings"
 	"time"
@@ -281,6 +282,35 @@ func AnnouncementsHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	w.Header().Set("Content-Type", "application/json")
 	json.NewEncoder(w).Encode(announcements)
+}
+
+// GET /corsesopp/{basin}/{date}
+func CorsesoppHandler(w http.ResponseWriter, r *http.Request) {
+	basin := r.PathValue("basin")
+	if basin != "RA" && basin != "FC" && basin != "RN" {
+		http.Error(w, "Invalid basin", http.StatusBadRequest)
+		return
+	}
+	dateStr := r.PathValue("date")
+	date, err := time.Parse("2006-01-02", dateStr)
+	if err != nil {
+		http.Error(w, "Bad date, format is yyyy-mm-dd.", http.StatusBadRequest)
+		return
+	}
+	date = utils.SetRome(date)
+
+	if date.Before(utils.GetTodayDate()) || date.After(utils.GetNextDate(2)) {
+		http.Error(w, "Bad date, can only be today or tomorrow.", http.StatusBadRequest)
+		return
+	}
+
+	trips := service.GetCorseSopp(config.CORSESOPP_URL, basin, date)
+	if len(trips) == 0 {
+		http.Error(w, "No suppressed trips", http.StatusNotFound)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	json.NewEncoder(w).Encode(trips)
 }
 
 // =======================

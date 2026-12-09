@@ -185,3 +185,18 @@ func FindRouteFromID(arr []model.RoutesResult, routeId string) *model.RoutesResu
 	}
 	return nil
 }
+
+func GetTodayDate() time.Time {
+	now := time.Now()
+	return time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.Local)
+}
+
+func GetNextDate(days int) time.Time {
+	now := time.Now()
+	return time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.Local).AddDate(0, 0, days)
+}
+
+func SetRome(date time.Time) time.Time {
+	location, _ := time.LoadLocation("Europe/Rome")
+	return time.Date(date.Year(), date.Month(), date.Day(), date.Hour(), date.Minute(), date.Second(), date.Nanosecond(), location)
+}

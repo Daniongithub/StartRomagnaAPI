@@ -47,6 +47,7 @@ This project can't be reutilised, because the code is too specific, it'd be impo
 - `GET /vehicleinfo/{vehicle}` -> Informazioni su un singolo veicolo. | Returns information about a single vehicle.
 - `GET /stopsinfo/{basin}/{stopcode}` -> Ritorna tutte le linee che passano in una fermata, dato il bacino ed il codice fermata. | Returns all the lines that stop in the specified bus stop, given the basin and its id.
 - `GET /announcements` -> Annunci | Announcements
+- `GET /corsesopp/{basin}/{date}` -> Corse soppresse per quel giorno (solo oggi o domani) | Suppressed trips for that day (only today or tomorrow)
 - `GET /events` -> Stream SSE delle importazioni realtime completate. | SSE stream of completed realtime imports.
 - `GET /static/info` -> Range di date in cui sono validi i dati del GTFS statico. | Date range where static GTFS data is valid.
 - `GET /static/jsoninfo` -> Stesso di prima ma in formato JSON. | Same as before but in JSON format.
@@ -55,7 +56,6 @@ This project can't be reutilised, because the code is too specific, it'd be impo
 - `GET /static/shapes/{basin}` -> Lista di tutte le shape di un bacino. | Returns the list of all the shapes of a basin.
 - `GET /static/stops/{basin}` -> Lista di tutte le fermate di un bacino. | Returns the list of all the bus stops of a basin.
 - `/panel/announcements/` -> Pannello annunci protetto da OIDC, disponibile con `ENABLE_AUTH=true`. | OIDC-protected announcements panel, available when `ENABLE_AUTH=true`.
-- `GET /api/announcements` -> Alias pubblico di `GET /announcements`. | Public alias for `GET /announcements`.
 
 La risposta del timetable è un oggetto con `stops` e `trips`. L'array delle corse, prima al livello principale, è ora disponibile in `trips`.
 

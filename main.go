@@ -61,6 +61,7 @@ func main() {
 	mux.HandleFunc("GET /vehicleinfo/{vehicle}", handler.VehicleinfoHandler)
 	mux.HandleFunc("GET /stopsinfo/{basin}/{stopcode}", handler.StopsinfoHandler)
 	mux.HandleFunc("GET /announcements", handler.AnnouncementsHandler)
+	mux.HandleFunc("GET /corsesopp/{basin}/{date}", handler.CorsesoppHandler)
 
 	mux.HandleFunc("GET /static/info", handler.StaticInfoHandler)
 	mux.HandleFunc("GET /static/jsoninfo", handler.StaticJsonInfoHandler)

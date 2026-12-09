@@ -17,7 +17,7 @@ func GetTripsBasin(basin string) []model.TripsResult {
 	return results
 }
 
-func GetTodayTripInfoFromRouteID(basin, routeId, directionId string, date time.Time) []model.TripInfo {
+func GetTripInfoFromRouteID(basin, routeId, directionId string, date time.Time) []model.TripInfo {
 	var results []model.TripInfo
 	err := repository.DB_STATIC.Select(&results, `
 		SELECT t.basin, t.trip_id, t.shape_id FROM trips AS t

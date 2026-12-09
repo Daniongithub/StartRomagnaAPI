@@ -36,6 +36,7 @@ var (
 const (
 	FEED_URL       = "https://www.startromagna.it/infobus/feed/"
 	ROUTE_INFO_URL = "https://www.startromagna.it/orari-e-percorsi-vers-2-0/"
+	CORSESOPP_URL  = "https://servizi.startromagna.it/corsesoppresse/CorseData.ashx"
 )
 
 func Load() {
