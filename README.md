@@ -114,6 +114,10 @@ Con Telegram attivo, il comando invia una conferma a import completato oppure un
 
 With Telegram enabled, the command sends a confirmation when the import succeeds or an alert summarizing import errors.
 
+Dopo l'aggiornamento statico, sia quello delle 04:00 sia quello manuale, viene controllata l'ultima data in `calendar_dates` per RA, FC e RN. Se una o più date sono precedenti o uguali a oggi nel fuso `Europe/Rome`, Telegram invia un avviso con tutti i bacini interessati e le rispettive date.
+
+After both the 04:00 and manual static updates, the application checks the latest date in `calendar_dates` for RA, FC and RN. If one or more dates are on or before today in `Europe/Rome`, Telegram sends one alert listing the affected basins and their dates.
+
 Per systemd, usa l'unità [`startromagnaapi-static-update.service`](deploy/systemd/startromagnaapi-static-update.service). Adatta `User`, `WorkingDirectory` e il percorso del binario a quelli del servizio API. Se il servizio imposta variabili tramite `Environment` o `EnvironmentFile`, riporta le stesse impostazioni nell'unità one-shot.
 
 For systemd, use the [`startromagnaapi-static-update.service`](deploy/systemd/startromagnaapi-static-update.service) unit. Set `User`, `WorkingDirectory` and the binary path to match the API service. If that service sets variables through `Environment` or `EnvironmentFile`, copy those settings into the oneshot unit.

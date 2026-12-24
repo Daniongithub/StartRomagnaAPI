@@ -6,13 +6,13 @@ import (
 	"io"
 	"log"
 	"strings"
-
-	// "time" // Uncomment with the duration metrics below.
+	"time"
 
 	"startromagnaapi/config"
 	"startromagnaapi/internal/repository"
 	"startromagnaapi/internal/repository/static"
 	"startromagnaapi/internal/service"
+	"startromagnaapi/internal/utils"
 
 	gtfsparserwr "github.com/Leocraft1/gtfsparser-with-reader"
 	"github.com/jmoiron/sqlx"
@@ -42,6 +42,7 @@ func RunStaticUpdate(reportFailure func(string, error, string)) error {
 		log.Println("Updated all static GTFS feeds")
 	case errors.Is(err, repository.ErrAdvisoryLockBusy):
 		log.Printf("Skipped static GTFS update: %v", err)
+		return err
 	default:
 		const operation = "Static GTFS update reported errors"
 		summary := operation
@@ -50,7 +51,31 @@ func RunStaticUpdate(reportFailure func(string, error, string)) error {
 		}
 		reportFailure(operation, err, summary)
 	}
+	if repository.DB_STATIC != nil {
+		reportStaticCalendarStatus(reportFailure)
+	}
 	return err
+}
+
+func reportStaticCalendarStatus(reportFailure func(string, error, string)) {
+	today := utils.RomeNow().Format(time.DateOnly)
+	dates, err := static.GetExpiredCalendarDates(today)
+	if err != nil {
+		const operation = "Static GTFS calendar check failed"
+		reportFailure(operation, err, operation)
+		return
+	}
+	if len(dates) == 0 {
+		return
+	}
+
+	const operation = "Static GTFS calendars expire today or have expired"
+	details := make([]string, 0, len(dates))
+	for _, date := range dates {
+		details = append(details, fmt.Sprintf("%s: last calendar date %s", date.Basin, date.LastDate.Format(time.DateOnly)))
+	}
+	summary := operation + " (" + today + ", Europe/Rome)\n" + strings.Join(details, "\n")
+	reportFailure(operation, errors.New(strings.Join(details, ", ")), summary)
 }
 
 func updateStatic() error {
