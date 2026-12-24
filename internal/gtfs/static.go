@@ -6,7 +6,6 @@ import (
 	"io"
 	"log"
 	"strings"
-	"time"
 
 	"startromagnaapi/config"
 	"startromagnaapi/internal/repository"
@@ -58,24 +57,17 @@ func RunStaticUpdate(reportFailure func(string, error, string)) error {
 }
 
 func reportStaticCalendarStatus(reportFailure func(string, error, string)) {
-	today := utils.RomeNow().Format(time.DateOnly)
-	dates, err := static.GetExpiredCalendarDates(today)
-	if err != nil {
-		const operation = "Static GTFS calendar check failed"
-		reportFailure(operation, err, operation)
-		return
-	}
-	if len(dates) == 0 {
-		return
-	}
-
+	today := utils.GetTodayDate().Format("2026-01-02")
 	const operation = "Static GTFS calendars expire today or have expired"
-	details := make([]string, 0, len(dates))
-	for _, date := range dates {
-		details = append(details, fmt.Sprintf("%s: last calendar date %s", date.Basin, date.LastDate.Format(time.DateOnly)))
+	summary := ""
+	basins := []string{"RA", "FC", "RN"}
+	for _, val := range basins {
+		_, validTo := static.GetCalDatesRange(val)
+		if validTo <= today {
+			summary += val + "'s static GTFS is behind, valid to " + validTo + "\n";
+		}
 	}
-	summary := operation + " (" + today + ", Europe/Rome)\n" + strings.Join(details, "\n")
-	reportFailure(operation, errors.New(strings.Join(details, ", ")), summary)
+	reportFailure(operation, nil, summary)
 }
 
 func updateStatic() error {
