@@ -1,4 +1,4 @@
-name: Build Go Binary for server deployment
+name: Build Go Binary
 
 on:
   push:
