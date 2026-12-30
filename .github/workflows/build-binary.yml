@@ -1,21 +1,19 @@
-name: Build Go Binary
+name: Build and Update Latest Release
 
 on:
   push:
     branches:
       - main
-    paths-ignore:
-      - 'dist/**'
 
 permissions:
   contents: write
 
 concurrency:
-  group: build-go-${{ github.ref }}
+  group: release-latest-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  build:
+  build-and-release:
     runs-on: ubuntu-latest
 
     steps:
@@ -31,19 +29,18 @@ jobs:
       - name: Download dependencies
         run: go mod download
 
-      - name: Build binary
+      - name: Build binary and checksum
         run: |
-          mkdir -p dist
-          go build -o dist/startromagnaapi .
+          mkdir -p build
+          go build -o build/app .
+          (cd build && sha256sum app > app.sha256)
 
-      - name: Commit and push binary to /dist
+      - name: Update latest tag and release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dist/
-          if ! git diff --staged --quiet; then
-            git commit -m "build: update compiled binary in /dist"
-            git push
-          else
-            echo "Nessuna modifica al binario da caricare."
-          fi
+          git tag -f latest
+          git push origin refs/tags/latest --force
+          gh release upload latest build/app --clobber
+          gh release upload latest build/app.sha256 --clobber
+          gh release edit latest --notes "Build automatica dal commit ${GITHUB_SHA::7}"
