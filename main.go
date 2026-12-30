@@ -84,6 +84,7 @@ func main() {
 		mux.Handle("PUT /announcements/update", authMiddleware(http.HandlerFunc(handler.UpdateAnnouncementHandler)))
 		mux.Handle("DELETE /announcements/empty", authMiddleware(http.HandlerFunc(handler.EmptyAnnouncementsHandler)))
 	}
+	log.Println("BOOO!!!")
 
 	// Listen on the configured port and start the API.
 	server := &http.Server{Addr: config.PORT, Handler: cors.Middleware(notify.HTTPPanics(mux)), ReadHeaderTimeout: 10 * time.Second, IdleTimeout: 60 * time.Second}
