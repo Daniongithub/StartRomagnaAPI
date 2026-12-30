@@ -1,4 +1,4 @@
-name: Build and Update Latest Release
+name: Update dep, Vulncheck, Build and Update Latest
 
 on:
   push:
@@ -26,8 +26,13 @@ jobs:
           go-version: '1.x'
           cache: true
 
-      - name: Download dependencies
-        run: go mod download
+      - name: Update dependencies
+        run: |
+          go get -u ./...
+          go mod tidy
+
+      - name: Run govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
       - name: Build binary and checksum
         run: |
@@ -35,12 +40,25 @@ jobs:
           go build -o build/startromagnaapi .
           (cd build && sha256sum startromagnaapi > startromagnaapi.sha256)
 
+      - name: Commit and push updated dependencies
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add go.mod go.sum
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(deps): update go dependencies"
+            git push
+          else
+            echo "Nessun aggiornamento alle dipendenze."
+          fi
+
       - name: Update latest tag and release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          COMMIT_SHORT=$(git rev-parse --short HEAD)
           git tag -f latest
           git push origin refs/tags/latest --force
           gh release upload latest build/startromagnaapi --clobber
           gh release upload latest build/startromagnaapi.sha256 --clobber
-          gh release edit latest --notes "Build automatica dal commit ${GITHUB_SHA::7}"
+          gh release edit latest --notes "Build automatica dal commit ${COMMIT_SHORT}"
