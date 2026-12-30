@@ -34,7 +34,7 @@ jobs:
       - name: Build binary
         run: |
           mkdir -p dist
-          go build -o dist/app .
+          go build -o dist/startromagnaapi .
 
       - name: Commit and push binary to /dist
         run: |
