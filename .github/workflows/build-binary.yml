@@ -1,0 +1,49 @@
+name: Build Go Binary for server deployment
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - 'dist/**'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-go-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup latest Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.x'
+          cache: true
+
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Build binary
+        run: |
+          mkdir -p dist
+          go build -o dist/app .
+
+      - name: Commit and push binary to /dist
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/
+          if ! git diff --staged --quiet; then
+            git commit -m "build: update compiled binary in /dist"
+            git push
+          else
+            echo "Nessuna modifica al binario da caricare."
+          fi
